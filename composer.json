@@ -12,7 +12,7 @@
 	"config": {
 		"bin-dir": "bin",
 		"platform": {
-			"php": "8.5"
+			"php": "8.6"
 		},
 		"allow-plugins": {
 			"symfony/flex": true,
@@ -26,7 +26,7 @@
 		"sort-packages": true
 	},
 	"require": {
-		"php": "^8.5",
+		"php": "^8.6",
 		"ext-dom": "*",
 		"ext-uri": "*",
 		"ext-zip": "*",

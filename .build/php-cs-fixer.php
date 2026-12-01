@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 return (new \PhpCsFixer\Config())
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setParallelConfig(\PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
     ->setCacheFile(__DIR__ . '/php-cs-fixer.cache.php')
     ->setFinder(

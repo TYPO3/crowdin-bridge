@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d5b63e2459285907c530b3a8b173cf6",
+    "content-hash": "625356a7fa373128d129eb608096d8f4",
     "packages": [
         {
             "name": "crowdin/crowdin-api-client",
@@ -7538,14 +7538,14 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.5",
+        "php": "^8.6",
         "ext-dom": "*",
         "ext-uri": "*",
         "ext-zip": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.5"
+        "php": "8.6"
     },
     "plugin-api-version": "2.11.0"
 }
