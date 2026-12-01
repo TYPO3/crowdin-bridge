@@ -14,6 +14,7 @@ final readonly class LanguageInformation
         'zh-CN' => 'zh_CN',
         'zh-HK' => 'zh',
         'pt-PT' => 'pt',
+        'zh-TW' => 'zh',
     ];
 
     public static function getLanguageForTypo3(string $language): string
