@@ -13,6 +13,7 @@ use App\Crowdin\Entity\TranslationProjectBuild;
 use App\Crowdin\Enum\TranslationProjectBuildStatus;
 use App\Crowdin\Repository\TranslationRepository;
 use App\Download\ExtensionBranchNameResolver;
+use App\Download\LanguageMismatchFileRemover;
 use App\Download\TargetLanguageModifier;
 use App\Exception\NoFinishedProjectBuildFoundException;
 use App\Exception\NoTranslationsAvailableException;
@@ -31,6 +32,7 @@ final readonly class DownloadCrowdinTranslationService
     public function __construct(
         private CoreInformation $coreInformation,
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
+        private LanguageMismatchFileRemover $languageMismatchFileRemover,
         private LoggerInterface $logger,
         private PathResolver $pathResolver,
         private ProjectCollection $projectCollection,
@@ -58,7 +60,7 @@ final readonly class DownloadCrowdinTranslationService
 
             // 2nd: Iterate over every language directory
             // and remove all files that are not for the current language
-            $this->removeFilesFromDifferentLanguage($directory, $language);
+            $this->languageMismatchFileRemover->removeFilesFromDifferentLanguage($directory, $language);
 
             $typo3Language = LanguageInformation::getLanguageForTypo3($language);
             $this->processDownloadDirectoryCore($directory, $language, $typo3Language);
@@ -117,7 +119,7 @@ final readonly class DownloadCrowdinTranslationService
 
             // 4th: Iterate over every language directory
             // and remove all files that are not for the current language
-            $this->removeFilesFromDifferentLanguage($downloadTarget, $language);
+            $this->languageMismatchFileRemover->removeFilesFromDifferentLanguage($downloadTarget, $language);
 
             // 5th: Skip empty directories
             //            $finder = new Finder();
@@ -309,18 +311,6 @@ final readonly class DownloadCrowdinTranslationService
         );
 
         return $finishedBuild->id;
-    }
-
-    private function removeFilesFromDifferentLanguage(string $downloadLanguageTarget, string $language): void
-    {
-        $finder = new Finder();
-        if (!is_dir($downloadLanguageTarget)) {
-            return;
-        }
-        $finder->files()->in($downloadLanguageTarget)->notName($language . '.*')->notName(LanguageInformation::getLanguageForTypo3($language) . '.*');
-        foreach ($finder as $file) {
-            unlink($file->getRealPath());
-        }
     }
 
     private function download(Project $project, string $pathSuffix): string
