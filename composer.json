@@ -47,8 +47,8 @@
 	"require-dev": {
 		"donatj/mock-webserver": "^2.10",
 		"friendsofphp/php-cs-fixer": "^3.95",
-		"phpstan/phpstan": "^2.3",
-		"phpunit/phpunit": "^13.4"
+		"phpstan/phpstan": "^2.4",
+		"phpunit/phpunit": "^13.5"
 	},
 	"repositories": [
 		{
