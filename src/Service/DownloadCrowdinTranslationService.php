@@ -8,18 +8,14 @@ use App\Build\ProjectNotFoundException;
 use App\Configuration\Language;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
-use App\Crowdin\Dto\DownloadFile;
-use App\Crowdin\Repository\TranslationRepository;
 use App\Download\ExtensionBranchNameResolver;
 use App\Download\LanguageMismatchFileRemover;
-use App\Download\LastFinishedBuildEvaluator;
+use App\Download\ProjectDownloader;
 use App\Download\TargetLanguageModifier;
-use App\Exception\NoTranslationsAvailableException;
 use App\File\PathResolver;
 use App\Info\CoreInformation;
 use App\Info\LanguageInformation;
 use App\Utility\FileHandling;
-use App\Zip\ZipFileExtractor;
 use FriendsOfTYPO3\CrowdinBase\Language\SpecialLanguage;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -30,13 +26,11 @@ final readonly class DownloadCrowdinTranslationService
         private CoreInformation $coreInformation,
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
         private LanguageMismatchFileRemover $languageMismatchFileRemover,
-        private LastFinishedBuildEvaluator $lastFinishedBuildEvaluator,
         private LoggerInterface $logger,
         private PathResolver $pathResolver,
         private ProjectCollection $projectCollection,
+        private ProjectDownloader $projectDownloader,
         private TargetLanguageModifier $targetLanguageModifier,
-        private TranslationRepository $translationRepository,
-        private ZipFileExtractor $zipFileExtractor,
     ) {}
 
     public function downloadPackageCore(array $listOfLanguages = []): void
@@ -49,7 +43,7 @@ final readonly class DownloadCrowdinTranslationService
         }
 
         // 1st: Generate base directory
-        $downloadTarget = $this->download($project, $projectIdentifier . '/');
+        $downloadTarget = $this->projectDownloader->download($project, $projectIdentifier . '/');
 
         $listOfLanguages = array_unique($listOfLanguages) ?: array_map(static fn(Language $language): string => $language->id, $project->languages);
         foreach ($listOfLanguages as $language) {
@@ -80,7 +74,7 @@ final readonly class DownloadCrowdinTranslationService
         $this->logger->info(sprintf('==== Download extension "%s"', $projectIdentifier));
 
         // 1st: Generate base directory
-        $downloadTargetBase = $this->download($project, $projectIdentifier . '-base/');
+        $downloadTargetBase = $this->projectDownloader->download($project, $projectIdentifier . '-base/');
 
         // 2nd: Check branch name, no need to proceed if nothing found
         $branchName = $this->extensionBranchNameResolver->getBranchName($downloadTargetBase);
@@ -266,46 +260,5 @@ final readonly class DownloadCrowdinTranslationService
             unlink($destination);
         }
         return $fileCount;
-    }
-
-    protected function downloadFromCrowdin(Project $project): string
-    {
-        $path = $this->pathResolver->getExportPath();
-        FileHandling::mkdir_deep($path);
-
-        $finalName = $path . '/' . $project->identifier . '.zip';
-        if (!is_file($finalName)) {
-            $buildId = $this->lastFinishedBuildEvaluator->get($project)->id;
-            $downloadFile = $this->translationRepository->downloadProjectBuild($project->id, $buildId);
-
-            if (!$downloadFile instanceof DownloadFile) {
-                throw new NoTranslationsAvailableException(
-                    sprintf(
-                        'No download information provided by Crowdin API for %s',
-                        $project->identifier
-                    )
-                );
-            }
-
-            $fileContent = file_get_contents($downloadFile->url->toAsciiString()) ?: '';
-
-            if (strlen($fileContent) < 130) {
-                throw new NoTranslationsAvailableException(sprintf('No translations found for %s', $project->identifier));
-            }
-            file_put_contents($finalName, $fileContent);
-        }
-        $this->logger->info(sprintf('Downloaded "%s" to "%s"', $project->identifier, $finalName));
-
-        return $finalName;
-    }
-
-    private function download(Project $project, string $pathSuffix): string
-    {
-        $downloadTarget = $this->pathResolver->getDownloadsPath() . '/' . $pathSuffix;
-        $zipFile = $this->downloadFromCrowdin($project);
-        FileHandling::rmdir($downloadTarget, true);
-        FileHandling::mkdir_deep($downloadTarget);
-        $this->zipFileExtractor->extract($zipFile, $downloadTarget);
-        return $downloadTarget;
     }
 }
