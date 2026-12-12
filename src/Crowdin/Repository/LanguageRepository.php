@@ -34,7 +34,7 @@ class LanguageRepository
     public function findById(string $id): ?Language
     {
         return $this->getAllLanguages()
-            |> (static fn(array $languages) => array_filter($languages, static fn(Language $language): bool => $language->id === $id))
+            |> array_filter(?, static fn(Language $language): bool => $language->id === $id)
             |> array_first(...);
     }
 
@@ -54,7 +54,7 @@ class LanguageRepository
             }
 
             $this->languages = \json_decode($languagesFromFile, true, flags: \JSON_THROW_ON_ERROR)
-                |> (static fn(array $languages) => array_map(static fn(array $language): Language => new Language($language['id'], $language['name']), $languages))
+                |> array_map(static fn(array $language): Language => new Language($language['id'], $language['name']), ?)
                 |> array_values(...);
         }
 

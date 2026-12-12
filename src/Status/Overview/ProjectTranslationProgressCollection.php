@@ -27,7 +27,7 @@ final class ProjectTranslationProgressCollection implements \IteratorAggregate
     public function getCoreLanguages(): array
     {
         $projectTranslationProgress = $this->projects
-            |> (static fn($projects) => array_filter($projects, static fn(ProjectTranslationProgress $projectTranslationProgress): bool => $projectTranslationProgress->project->identifier === 'typo3-cms'))
+            |> array_filter(?, static fn(ProjectTranslationProgress $projectTranslationProgress): bool => $projectTranslationProgress->project->identifier === 'typo3-cms')
             |> array_first(...);
 
         return $projectTranslationProgress?->project->languages ?? [];

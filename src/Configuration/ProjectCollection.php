@@ -22,7 +22,7 @@ final readonly class ProjectCollection implements \Countable, \IteratorAggregate
     public function findByIdentifier(string $identifier): ?Project
     {
         return $this->projects
-            |> (static fn(array $projects) => array_filter($projects, static fn(Project $project): bool => $project->identifier === $identifier))
+            |> array_filter(?, static fn(Project $project): bool => $project->identifier === $identifier)
             |> array_first(...);
     }
 
