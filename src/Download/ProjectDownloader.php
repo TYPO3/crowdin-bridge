@@ -19,6 +19,7 @@ final readonly class ProjectDownloader
         private LastFinishedBuildEvaluator $lastFinishedBuildEvaluator,
         private LoggerInterface $logger,
         private PathResolver $pathResolver,
+        private RemoteFileDownloader $remoteFileDownloader,
         private TranslationRepository $translationRepository,
         private ZipFileExtractor $zipFileExtractor,
     ) {}
@@ -49,15 +50,12 @@ final readonly class ProjectDownloader
                 throw NoTranslationsAvailableException::fromNoDownloadInformation($project);
             }
 
-            $fileContent = file_get_contents($downloadFile->url->toAsciiString()) ?: '';
+            $this->remoteFileDownloader->download($downloadFile->url, $finalName);
 
-            if (strlen($fileContent) < 130) {
-                throw NoTranslationsAvailableException::fromNoTranslationsFound($project);
-            }
-            file_put_contents($finalName, $fileContent);
+            $this->logger->info(sprintf('Downloaded translations from project "%s" into path "%s"', $project->identifier, $finalName));
+        } else {
+            $this->logger->info(sprintf('Translations from project "%s" already available under path "%s"', $project->identifier, $finalName));
         }
-
-        $this->logger->info(sprintf('Downloaded project "%s" into path "%s"', $project->identifier, $finalName));
 
         return $finalName;
     }

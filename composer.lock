@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "78dc584b0c56a44e3de6d23150a40f90",
+    "content-hash": "e577c1b81ae26aa3650f306010b8952d",
     "packages": [
         {
             "name": "crowdin/crowdin-api-client",

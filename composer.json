@@ -32,6 +32,7 @@
 		"ext-zip": "*",
 		"crowdin/crowdin-api-client": "^1.27",
 		"friendsoftypo3/crowdin-base": "^0.4",
+		"guzzlehttp/guzzle": "^8.7",
 		"lcobucci/clock": "^3.7",
 		"symfony/console": "*",
 		"symfony/dependency-injection": "*",

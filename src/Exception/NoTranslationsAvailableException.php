@@ -18,15 +18,4 @@ final class NoTranslationsAvailableException extends \DomainException
             1797086008,
         );
     }
-
-    public static function fromNoTranslationsFound(Project $project): self
-    {
-        return new self(
-            sprintf(
-                'No translations found for project "%s"',
-                $project->identifier
-            ),
-            1797086112,
-        );
-    }
 }
