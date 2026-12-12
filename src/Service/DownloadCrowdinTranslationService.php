@@ -9,13 +9,11 @@ use App\Configuration\Language;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
 use App\Crowdin\Dto\DownloadFile;
-use App\Crowdin\Entity\TranslationProjectBuild;
-use App\Crowdin\Enum\TranslationProjectBuildStatus;
 use App\Crowdin\Repository\TranslationRepository;
 use App\Download\ExtensionBranchNameResolver;
 use App\Download\LanguageMismatchFileRemover;
+use App\Download\LastFinishedBuildEvaluator;
 use App\Download\TargetLanguageModifier;
-use App\Exception\NoFinishedProjectBuildFoundException;
 use App\Exception\NoTranslationsAvailableException;
 use App\File\PathResolver;
 use App\Info\CoreInformation;
@@ -25,7 +23,6 @@ use App\Zip\ZipFileExtractor;
 use FriendsOfTYPO3\CrowdinBase\Language\SpecialLanguage;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Finder\Finder;
 
 final readonly class DownloadCrowdinTranslationService
 {
@@ -33,6 +30,7 @@ final readonly class DownloadCrowdinTranslationService
         private CoreInformation $coreInformation,
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
         private LanguageMismatchFileRemover $languageMismatchFileRemover,
+        private LastFinishedBuildEvaluator $lastFinishedBuildEvaluator,
         private LoggerInterface $logger,
         private PathResolver $pathResolver,
         private ProjectCollection $projectCollection,
@@ -277,7 +275,7 @@ final readonly class DownloadCrowdinTranslationService
 
         $finalName = $path . '/' . $project->identifier . '.zip';
         if (!is_file($finalName)) {
-            $buildId = $this->getLastFinishedBuildId($project);
+            $buildId = $this->lastFinishedBuildEvaluator->get($project)->id;
             $downloadFile = $this->translationRepository->downloadProjectBuild($project->id, $buildId);
 
             if (!$downloadFile instanceof DownloadFile) {
@@ -299,18 +297,6 @@ final readonly class DownloadCrowdinTranslationService
         $this->logger->info(sprintf('Downloaded "%s" to "%s"', $project->identifier, $finalName));
 
         return $finalName;
-    }
-
-    private function getLastFinishedBuildId(Project $project): int
-    {
-        $finishedBuild = array_find(
-            $this->translationRepository->getProjectBuilds($project->id),
-            static fn(TranslationProjectBuild $build): bool => $build->status === TranslationProjectBuildStatus::Finished
-        ) ?? throw new NoFinishedProjectBuildFoundException(
-            sprintf('No finished build found for project "%s"', $project->identifier)
-        );
-
-        return $finishedBuild->id;
     }
 
     private function download(Project $project, string $pathSuffix): string

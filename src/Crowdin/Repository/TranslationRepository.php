@@ -13,7 +13,7 @@ use CrowdinApiClient\Model\TranslationProjectBuild as CrowdinTranslationProjectB
 /**
  * Connects to the TranslationApi of the Crowdin Client
  */
-final readonly class TranslationRepository
+readonly class TranslationRepository
 {
     public function __construct(
         private Crowdin $client
