@@ -49,7 +49,7 @@ final class LanguageRepositoryTest extends TestCase
     {
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionCode(1763660710);
-        $this->expectExceptionMessageMatches('#The language file ".*/tests/Unit/Crowdin/Repository/Fixtures/NotAvailable/languages.json" cannot be read!#');
+        $this->expectExceptionMessageMatches('#Error on reading the language file ".*/tests/Unit/Crowdin/Repository/Fixtures/NotAvailable/languages.json": Failed to open stream: No such file or directory \(OpenFailed\)#');
 
         $pathResolverStub = self::createStub(PathResolver::class);
         $pathResolverStub

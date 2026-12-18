@@ -45,17 +45,28 @@ class LanguageRepository
     {
         if (!is_array($this->languages)) {
             $path = $this->pathResolver->getAssetsPath() . '/' . self::LANGUAGES_FILE;
-            $languagesFromFile = @file_get_contents($path);
-            if ($languagesFromFile === false) {
-                throw new \RuntimeException(\sprintf(
-                    'The language file "%s" cannot be read!',
-                    $path,
-                ), 1763660710);
-            }
 
-            $this->languages = \json_decode($languagesFromFile, true, flags: \JSON_THROW_ON_ERROR)
-                |> array_map(static fn(array $language): Language => new Language($language['id'], $language['name']), ?)
-                |> array_values(...);
+            $context = stream_context_create([
+                'stream' => [
+                    'error_mode' => \StreamErrorMode::Exception,
+                ],
+            ]);
+
+            try {
+                $languagesFromFile = file_get_contents($path, context: $context);
+
+                $this->languages = \json_decode($languagesFromFile, true, flags: \JSON_THROW_ON_ERROR)
+                        |> array_map(static fn(array $language): Language => new Language($language['id'], $language['name']), ?)
+                        |> array_values(...);
+            } catch (\StreamException $e) {
+                $error = $e->getErrors()[0];
+                throw new \RuntimeException(\sprintf(
+                    'Error on reading the language file "%s": %s (%s)',
+                    $path,
+                    $error->message,
+                    $error->code->name,
+                ), 1763660710, $e);
+            }
         }
 
         return $this->languages;
