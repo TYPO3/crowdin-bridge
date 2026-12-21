@@ -14,7 +14,7 @@ use Psr\Log\LoggerInterface;
  *
  * @see https://github.com/TYPO3-Initiatives/crowdin/issues/32
  */
-final readonly class TargetLanguageModifier
+readonly class TargetLanguageModifier
 {
     public function __construct(
         private LoggerInterface $logger,

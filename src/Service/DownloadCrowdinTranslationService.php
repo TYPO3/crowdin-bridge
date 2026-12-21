@@ -11,11 +11,11 @@ use App\Configuration\ProjectCollection;
 use App\Download\ExtensionBranchNameResolver;
 use App\Download\LanguageMismatchFileRemover;
 use App\Download\ProjectDownloader;
-use App\Download\TargetLanguageModifier;
 use App\File\PathResolver;
 use App\Info\CoreInformation;
 use App\Info\LanguageInformation;
 use App\Utility\FileHandling;
+use App\Zip\ZipFileCreator;
 use FriendsOfTYPO3\CrowdinBase\Language\SpecialLanguage;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -30,7 +30,7 @@ final readonly class DownloadCrowdinTranslationService
         private PathResolver $pathResolver,
         private ProjectCollection $projectCollection,
         private ProjectDownloader $projectDownloader,
-        private TargetLanguageModifier $targetLanguageModifier,
+        private ZipFileCreator $zipFileCreator,
     ) {}
 
     public function downloadPackageCore(array $listOfLanguages = []): void
@@ -176,7 +176,7 @@ final readonly class DownloadCrowdinTranslationService
 
                 $this->logger->info(sprintf('Zip for "%s" in branch "%s" in "%s" ', $extensionKey, $zipBranchName, $typo3Language), ['source' => $source]);
 
-                $fileCount = $this->zipDir($source, $zipPath, $extensionKey, $originalLanguage, $typo3Language);
+                $this->zipFileCreator->create($source, $zipPath, $extensionKey, $originalLanguage, $typo3Language);
             }
         }
     }
@@ -200,63 +200,7 @@ final readonly class DownloadCrowdinTranslationService
         }
 
         $zipPath = $this->pathResolver->getFinalPath() . sprintf('/%s-l10n-%s.zip', $project->extensionKey, $typo3Language);
-        return $this->zipDir($newDirName, $zipPath, $project->extensionKey, $originalLanguage, $typo3Language);
-    }
 
-    protected function zipDir(string $source, string $destination, string $prefix, string $originalLanguage, string $typo3Language): int
-    {
-        $prefix = trim($prefix, '/') . '/';
-
-        $zip = new \ZipArchive();
-        if (!$zip->open($destination, \ZipArchive::CREATE)) {
-            throw new \RuntimeException(sprintf('Could not create zip "%s"', $destination), 1566421924);
-        }
-        $zip->addEmptyDir($prefix);
-
-        $fileCount = 0;
-        if (is_dir($source) === true) {
-            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source), \RecursiveIteratorIterator::SELF_FIRST);
-
-            foreach ($files as $fileObject) {
-                /** @var \SplFileInfo $fileObject */
-                $file = (string)$fileObject->getRealPath();
-
-                // Ignore "." and ".." folders
-                if (in_array(substr($file, strrpos($file, '/') + 1), ['.', '..'])) {
-                    continue;
-                }
-                $file = realpath($file);
-
-                // skip files outside the desired target
-                if (!str_starts_with($file, $source)) {
-                    continue;
-                }
-
-                if (is_dir($file)) {
-                    $zip->addEmptyDir($prefix . str_replace($source . '/', '', $file . '/'));
-                } elseif (is_file($file)) {
-                    $fileHasContent = $this->targetLanguageModifier->modify($file, $originalLanguage, $typo3Language);
-                    if (!$fileHasContent) {
-                        unlink($file);
-                        continue;
-                    }
-                    $fileCount++;
-                    $zip->addFromString($prefix . str_replace($source . '/', '', $file), file_get_contents($file));
-                }
-            }
-        } elseif (is_file($source) === true) {
-            $zip->addFromString($prefix . basename($source), file_get_contents($source));
-        }
-
-        $this->logger->info(sprintf('Added %d files to zip "%s"', $fileCount, $destination));
-        if (!$zip->close()) {
-            throw new \RuntimeException(sprintf('Could not close zip "%s"', $destination), 1566421924);
-        }
-
-        // remove zip if no files are found
-        if ($fileCount === 0) {
-            unlink($destination);
-        }
-        return $fileCount;
+        return $this->zipFileCreator->create($newDirName, $zipPath, $project->extensionKey, $originalLanguage, $typo3Language);
     }
 }

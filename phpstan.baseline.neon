@@ -25,54 +25,6 @@ parameters:
 			path: src/Service/DownloadCrowdinTranslationService.php
 
 		-
-			message: '#^Parameter \#1 \$filePath of method App\\Download\\TargetLanguageModifier\:\:modify\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_get_contents expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function is_dir expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function is_file expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function unlink expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_starts_with expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#2 \$content of method ZipArchive\:\:addFromString\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
-			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
 			message: '#^Cannot assign offset string to array\<string, array\<string, array\<string, int\>\>\|int\>\|string\.$#'
 			identifier: offsetAssign.dimType
 			count: 1
@@ -95,3 +47,9 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Utility/FileHandling.php
+
+		-
+			message: '#^Parameter \#2 \$content of method ZipArchive\:\:addFromString\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Zip/ZipFileCreator.php

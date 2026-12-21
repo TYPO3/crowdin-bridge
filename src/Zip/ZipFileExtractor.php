@@ -11,12 +11,12 @@ final readonly class ZipFileExtractor
         $zip = new \ZipArchive();
         $openResult = $zip->open($zipFile);
         if ($openResult !== true) {
-            throw ZipFileExtractionException::fromOpenZipFile($zipFile);
+            throw ZipException::fromOpenZipFile($zipFile);
         }
 
         $extractionResult = @$zip->extractTo($pathTo);
         if ($extractionResult === false) {
-            throw ZipFileExtractionException::fromExtractingZipFile($zipFile, $pathTo);
+            throw ZipException::fromExtractingZipFile($zipFile, $pathTo);
         }
         $zip->close();
     }
