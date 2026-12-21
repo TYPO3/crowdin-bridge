@@ -214,14 +214,12 @@ final readonly class DownloadCrowdinTranslationService
         $zip->addEmptyDir($prefix);
 
         $fileCount = 0;
-        $source = str_replace('\\', '/', realpath($source));
         if (is_dir($source) === true) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source), \RecursiveIteratorIterator::SELF_FIRST);
 
             foreach ($files as $fileObject) {
                 /** @var \SplFileInfo $fileObject */
                 $file = (string)$fileObject->getRealPath();
-                $file = str_replace('\\', '/', $file);
 
                 // Ignore "." and ".." folders
                 if (in_array(substr($file, strrpos($file, '/') + 1), ['.', '..'])) {

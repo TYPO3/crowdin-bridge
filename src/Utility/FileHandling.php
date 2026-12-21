@@ -20,7 +20,6 @@ class FileHandling
         $OK = false;
         // Remove trailing slash
         $path = rtrim($path, '/');
-        $isWindows = DIRECTORY_SEPARATOR === '\\';
         if (file_exists($path)) {
             $OK = true;
             if (!is_link($path) && is_dir($path)) {
@@ -46,8 +45,6 @@ class FileHandling
                 if ($OK) {
                     $OK = @rmdir($path);
                 }
-            } elseif (is_link($path) && is_dir($path) && $isWindows) {
-                $OK = @rmdir($path);
             } else {
                 // If $path is a file, simply remove it
                 $OK = @unlink($path);
@@ -55,10 +52,6 @@ class FileHandling
             clearstatcache();
         } elseif (is_link($path)) {
             $OK = @unlink($path);
-            if (!$OK && $isWindows) {
-                // Try to delete dead folder links on Windows systems
-                $OK = @rmdir($path);
-            }
             clearstatcache();
         }
         return $OK;
@@ -110,11 +103,11 @@ class FileHandling
         );
         /** @var \SplFileInfo $item */
         foreach ($iterator as $item) {
-            $target = $destination . '/' . static::fixWindowsFilePath((string)$iterator->getSubPathName());
+            $target = $destination . '/' . $iterator->getSubPathName();
             if ($item->isDir()) {
                 static::mkdir_deep($target);
             } else {
-                static::upload_copy_move(static::fixWindowsFilePath($item->getPathname()), $target);
+                static::upload_copy_move($item->getPathname(), $target);
             }
         }
     }
@@ -271,16 +264,6 @@ class FileHandling
             }
         }
         return $result;
-    }
-
-    /**
-     * Fixes a path for windows-backslashes and reduces double-slashes to single slashes
-     *
-     * @see \TYPO3\CMS\Core\Utility\GeneralUtility::fixWindowsFilePath()
-     */
-    public static function fixWindowsFilePath(string $theFile): string
-    {
-        return str_replace(['\\', '//'], '/', $theFile);
     }
 
     /**
