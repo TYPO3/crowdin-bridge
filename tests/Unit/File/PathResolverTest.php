@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\File;
 
 use App\File\PathResolver;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -12,14 +13,20 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PathResolver::class)]
 final class PathResolverTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private PathResolver $subject;
 
     protected function setUp(): void
     {
-        $projectPath = '/tmp/crowdin-bridge-path-resolver-test-' . uniqid();
-        mkdir($projectPath);
+        $projectPath = $this->createTemporaryFolder();
 
         $this->subject = new PathResolver($projectPath);
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
     }
 
     #[Test]

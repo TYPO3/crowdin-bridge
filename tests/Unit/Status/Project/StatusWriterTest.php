@@ -9,6 +9,7 @@ use App\Crowdin\Dto\TranslationProgress;
 use App\Crowdin\Repository\LanguageRepository;
 use App\Status\Project\StatusWriter;
 use App\Status\StatusProcessingException;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -16,6 +17,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(StatusWriter::class)]
 final class StatusWriterTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private StatusWriter $subject;
 
     protected function setUp(): void
@@ -32,6 +35,11 @@ final class StatusWriterTest extends TestCase
         $this->subject = new StatusWriter($languageRepositoryStub);
     }
 
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function writeWritesStatusFileCorrectly(): void
     {
@@ -41,8 +49,7 @@ final class StatusWriterTest extends TestCase
             new TranslationProgress('es-ES', 44, 29, 52, 42, 32),
         ];
 
-        $path = '/tmp/crowdin-bridge-status-writer-test-' . uniqid();
-        mkdir($path);
+        $path = $this->createTemporaryFolder();
 
         $filePath = $path . '/status.json';
         $this->subject->write($filePath, $translationProgresses);
@@ -62,7 +69,7 @@ final class StatusWriterTest extends TestCase
             new TranslationProgress('tpi', 43, 28, 51, 41, 31),
         ];
 
-        $path = '/tmp/crowdin-bridge-status-writer-test-' . uniqid();
+        $path = $this->getTemporaryFileSystemObjectName();
 
         $filePath = $path . '/status.json';
         $this->subject->write($filePath, $translationProgresses);

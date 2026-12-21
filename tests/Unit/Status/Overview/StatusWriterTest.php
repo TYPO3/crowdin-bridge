@@ -14,6 +14,7 @@ use App\File\PathResolver;
 use App\Status\Overview\FrontendWriter;
 use App\Status\Overview\JsonStatusWriter;
 use App\Status\Overview\StatusWriter;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use Lcobucci\Clock\FrozenClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,11 +23,17 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(StatusWriter::class)]
 final class StatusWriterTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function writeWritesJsonCorrectly(): void
     {
-        $rsyncPath = '/tmp/crowdin-bridge-status-writer-test-' . uniqid();
-        mkdir($rsyncPath);
+        $rsyncPath = $this->createTemporaryFolder();
 
         $pathResolverStub = self::createStub(PathResolver::class);
         $pathResolverStub
