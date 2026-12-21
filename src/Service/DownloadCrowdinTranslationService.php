@@ -11,6 +11,7 @@ use App\Configuration\ProjectCollection;
 use App\Download\ExtensionBranchNameResolver;
 use App\Download\LanguageMismatchFileRemover;
 use App\Download\ProjectDownloader;
+use App\File\FileMover;
 use App\File\PathResolver;
 use App\Info\CoreInformation;
 use App\Info\LanguageInformation;
@@ -25,6 +26,7 @@ final readonly class DownloadCrowdinTranslationService
     public function __construct(
         private CoreInformation $coreInformation,
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
+        private FileMover $fileMover,
         private LanguageMismatchFileRemover $languageMismatchFileRemover,
         private LoggerInterface $logger,
         private PathResolver $pathResolver,
@@ -57,7 +59,7 @@ final readonly class DownloadCrowdinTranslationService
             $typo3Language = LanguageInformation::getLanguageForTypo3($language);
             $this->processDownloadDirectoryCore($directory, $language, $typo3Language);
         }
-        $this->moveAllToRsyncDestination();
+        $this->fileMover->moveZipFilesFromFinalToRsyncFolder();
     }
 
     /**
@@ -127,24 +129,9 @@ final readonly class DownloadCrowdinTranslationService
             //                die('TBD');
             //            }
         }
-        $this->moveAllToRsyncDestination();
+        $this->fileMover->moveZipFilesFromFinalToRsyncFolder();
 
         return $exportedLanguages;
-    }
-
-    protected function moveAllToRsyncDestination(): void
-    {
-        $allPackages = FileHandling::getFilesInDir($this->pathResolver->getFinalPath(), 'zip', true);
-
-        foreach ($allPackages as $package) {
-            $info = pathinfo($package);
-            $split = explode('-', $info['basename']);
-            $extensionName = $split[0];
-
-            $projectSubDir = $this->pathResolver->getRsyncExtensionPath($extensionName);
-            FileHandling::mkdir_deep($projectSubDir);
-            rename($package, $projectSubDir . $info['basename']);
-        }
     }
 
     protected function processDownloadDirectoryCore(string $directory, string $originalLanguage, string $typo3Language): void
