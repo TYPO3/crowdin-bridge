@@ -51,7 +51,7 @@ final readonly class TranslationStatusExporter
 
         $extensionKey = $project->extensionKey;
 
-        $projectSubDir = $this->pathResolver->getRsyncPath() . sprintf('/%s/%s/%s-l10n/', $extensionKey[0], $extensionKey[1], $extensionKey);
+        $projectSubDir = $this->pathResolver->getRsyncExtensionPath($extensionKey);
         FileHandling::mkdir_deep($projectSubDir);
 
         $filePath = $projectSubDir . $extensionKey . '.json';

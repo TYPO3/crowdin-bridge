@@ -53,4 +53,12 @@ final class PathResolverTest extends TestCase
 
         self::assertDirectoryExists($actual);
     }
+
+    #[Test]
+    public function getRsyncExtensionPathReturnsPathCorrectly(): void
+    {
+        $actual = $this->subject->getRsyncExtensionPath('some_key');
+
+        self::assertStringEndsWith('/export/rsync/s/o/some_key-l10n/', $actual);
+    }
 }

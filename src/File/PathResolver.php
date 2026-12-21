@@ -61,4 +61,19 @@ readonly class PathResolver
 
         return $path;
     }
+
+    /**
+     * Returns the full rsync path for the given extension:
+     * Example for a return path: /.../export/rsync/a/d/adminpanel-l10n/
+     */
+    public function getRsyncExtensionPath(string $extensionKey): string
+    {
+        return \sprintf(
+            '%s/%s/%s/%s-l10n/',
+            $this->getRsyncPath(),
+            $extensionKey[0],
+            $extensionKey[1],
+            $extensionKey,
+        );
+    }
 }

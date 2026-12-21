@@ -141,7 +141,7 @@ final readonly class DownloadCrowdinTranslationService
             $split = explode('-', $info['basename']);
             $extensionName = $split[0];
 
-            $projectSubDir = $this->pathResolver->getRsyncPath() . sprintf('/%s/%s/%s-l10n/', $extensionName[0], $extensionName[1], $extensionName);
+            $projectSubDir = $this->pathResolver->getRsyncExtensionPath($extensionName);
             FileHandling::mkdir_deep($projectSubDir);
             rename($package, $projectSubDir . $info['basename']);
         }
