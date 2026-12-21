@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Download;
 
 use App\Download\ExtensionBranchNameResolver;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -13,6 +14,8 @@ use Psr\Log\NullLogger;
 #[CoversClass(ExtensionBranchNameResolver::class)]
 final class ExtensionBranchNameResolverTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private ExtensionBranchNameResolver $subject;
 
     protected function setUp(): void
@@ -24,11 +27,15 @@ final class ExtensionBranchNameResolverTest extends TestCase
         ]);
     }
 
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function getBranchNameReturnsBranchNameIfFoundAsConsideredBranchName(): void
     {
-        $directory = sys_get_temp_dir() . '/' . bin2hex(random_bytes(12));
-        mkdir($directory);
+        $directory = $this->createTemporaryFolder();
         mkdir($directory . '/develop');
         mkdir($directory . '/master');
 
@@ -40,8 +47,7 @@ final class ExtensionBranchNameResolverTest extends TestCase
     #[Test]
     public function getBranchNameThrowsExceptionIfNoConsideredBranchNameIs(): void
     {
-        $directory = sys_get_temp_dir() . '/' . bin2hex(random_bytes(12));
-        mkdir($directory);
+        $directory = $this->createTemporaryFolder();
         mkdir($directory . '/v13');
         mkdir($directory . '/v14');
 

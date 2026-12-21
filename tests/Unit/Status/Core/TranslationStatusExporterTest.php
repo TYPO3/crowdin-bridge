@@ -18,6 +18,7 @@ use App\File\PathResolver;
 use App\Info\CoreInformation;
 use App\Status\Core\StatusWriter;
 use App\Status\Core\TranslationStatusExporter;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use Lcobucci\Clock\FrozenClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,6 +29,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[CoversClass(TranslationStatusExporter::class)]
 final class TranslationStatusExporterTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private string $frontendPath;
     private BranchRepository&Stub $branchRepositoryStub;
     private DirectoryRepository&Stub $directoryRepositoryStub;
@@ -62,8 +65,7 @@ final class TranslationStatusExporterTest extends TestCase
 
         $this->directoryRepositoryStub = self::createStub(DirectoryRepository::class);
 
-        $this->frontendPath = sys_get_temp_dir() . '/crowdin-bridge-translations-status-export-test-' . uniqid();
-        mkdir($this->frontendPath);
+        $this->frontendPath = $this->createTemporaryFolder();
         $this->pathResolverStub = self::createStub(PathResolver::class);
         $this->pathResolverStub
             ->method('getFrontendPath')
@@ -93,6 +95,11 @@ final class TranslationStatusExporterTest extends TestCase
             $statusWriter,
             $this->translationStatusRepositoryStub,
         );
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
     }
 
     #[Test]

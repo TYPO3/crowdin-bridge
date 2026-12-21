@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Download;
 
 use App\Download\LanguageMismatchFileRemover;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -14,6 +15,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(LanguageMismatchFileRemover::class)]
 final class LanguageMismatchFileRemoverTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private LoggerInterface $loggerStub;
     private LanguageMismatchFileRemover $subject;
 
@@ -21,6 +24,11 @@ final class LanguageMismatchFileRemoverTest extends TestCase
     {
         $this->loggerStub = $this->getLoggerStub();
         $this->subject = new LanguageMismatchFileRemover($this->loggerStub);
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
     }
 
     #[Test]
@@ -39,8 +47,7 @@ final class LanguageMismatchFileRemoverTest extends TestCase
     #[TestWith(['es-ES'])]
     public function removeFilesFromDifferentLanguageLeavesFilesUntouched(string $language): void
     {
-        $folder = sys_get_temp_dir() . '/crowdin-bridge-language-mismatch-file-remover-' . bin2hex(random_bytes(12));
-        mkdir($folder);
+        $folder = $this->createTemporaryFolder();
         copy(__DIR__ . '/Fixtures/LanguageMismatchFileRemover/' . $language . '.locallang.xlf', $folder . '/' . $language . '.locallang.xlf');
 
         $this->subject->removeFilesFromDifferentLanguage($folder, $language);

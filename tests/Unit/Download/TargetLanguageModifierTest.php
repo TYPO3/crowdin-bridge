@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Download;
 
 use App\Download\TargetLanguageModifier;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -14,6 +15,13 @@ use Psr\Log\NullLogger;
 #[CoversClass(TargetLanguageModifier::class)]
 final class TargetLanguageModifierTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function modifyReturnsTrueIfOriginalLanguageIsTheSameAsTypo3Language(): void
     {
@@ -30,8 +38,7 @@ final class TargetLanguageModifierTest extends TestCase
         $loggerStub = $this->getLoggerStub();
         $subject = new TargetLanguageModifier($loggerStub);
 
-        $folderPath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
-        mkdir($folderPath);
+        $folderPath = $this->createTemporaryFolder();
 
         $actual = $subject->modify($folderPath, 'sv-SE', 'sv');
 
@@ -45,7 +52,7 @@ final class TargetLanguageModifierTest extends TestCase
         $loggerStub = $this->getLoggerStub();
         $subject = new TargetLanguageModifier($loggerStub);
 
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         touch($filePath);
         chmod($filePath, 0333);
 
@@ -61,7 +68,7 @@ final class TargetLanguageModifierTest extends TestCase
         $loggerStub = $this->getLoggerStub();
         $subject = new TargetLanguageModifier($loggerStub);
 
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         file_put_contents($filePath, '<xliff/>');
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -76,7 +83,7 @@ final class TargetLanguageModifierTest extends TestCase
         $loggerStub = $this->getLoggerStub();
         $subject = new TargetLanguageModifier($loggerStub);
 
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         file_put_contents($filePath, '<xliff version="1.2"><file/></xliff>');
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -91,7 +98,7 @@ final class TargetLanguageModifierTest extends TestCase
         $loggerStub = $this->getLoggerStub();
         $subject = new TargetLanguageModifier($loggerStub);
 
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         file_put_contents($filePath, '<xliff version="2.0"/>');
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -107,7 +114,7 @@ final class TargetLanguageModifierTest extends TestCase
 
         $fixtureFilePath = __DIR__ . '/Fixtures/sv.xliff1.xlf';
         $expectedFilePath = __DIR__ . '/Fixtures/sv.xliff1.expected.xlf';
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         copy($fixtureFilePath, $filePath);
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -123,7 +130,7 @@ final class TargetLanguageModifierTest extends TestCase
 
         $fixtureFilePath = __DIR__ . '/Fixtures/sv.xliff20.xlf';
         $expectedFilePath = __DIR__ . '/Fixtures/sv.xliff20.expected.xlf';
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         copy($fixtureFilePath, $filePath);
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -139,7 +146,7 @@ final class TargetLanguageModifierTest extends TestCase
 
         $fixtureFilePath = __DIR__ . '/Fixtures/sv.xliff22.xlf';
         $expectedFilePath = __DIR__ . '/Fixtures/sv.xliff22.expected.xlf';
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         copy($fixtureFilePath, $filePath);
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
@@ -155,7 +162,7 @@ final class TargetLanguageModifierTest extends TestCase
         $subject = new TargetLanguageModifier($loggerStub);
 
         $fixtureFilePath = __DIR__ . '/Fixtures/sv.xliff1.xlf';
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         copy($fixtureFilePath, $filePath);
         chmod($filePath, 0444);
 
@@ -172,7 +179,7 @@ final class TargetLanguageModifierTest extends TestCase
         $subject = new TargetLanguageModifier($loggerStub);
 
         $fixtureFilePath = __DIR__ . '/Fixtures/sv.xliff9.xlf';
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-target-language-modifier-' . bin2hex(random_bytes(12));
+        $filePath = $this->getTemporaryFileSystemObjectName();
         copy($fixtureFilePath, $filePath);
 
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');

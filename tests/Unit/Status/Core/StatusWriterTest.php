@@ -12,6 +12,7 @@ use App\Crowdin\Entity\Branch;
 use App\Crowdin\Entity\Directory;
 use App\Crowdin\Repository\LanguageRepository;
 use App\Status\Core\StatusWriter;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use Lcobucci\Clock\FrozenClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(StatusWriter::class)]
 final class StatusWriterTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private StatusWriter $subject;
 
     protected function setUp(): void
@@ -39,11 +42,16 @@ final class StatusWriterTest extends TestCase
         );
     }
 
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function writeStoresStatusCorrectly(): void
     {
-        $filePath = sys_get_temp_dir() . '/crowdin-bridge-status-writer-' . uniqid() . '/status_core.json';
-        mkdir(dirname($filePath));
+        $folder = $this->createTemporaryFolder();
+        $filePath = $folder . '/status_core.json';
 
         $branchMain = new Branch(101, 1, 'main');
         $branch143 = new Branch(102, 1, '14.3');

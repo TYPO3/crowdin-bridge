@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Zip;
 
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use App\Zip\ZipFileExtractionException;
 use App\Zip\ZipFileExtractor;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -13,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ZipFileExtractor::class)]
 final class ZipFileExtractorTest extends TestCase
 {
+    use TemporaryFileSystemObjectTrait;
+
     private ZipFileExtractor $subject;
 
     protected function setUp(): void
@@ -20,10 +23,15 @@ final class ZipFileExtractorTest extends TestCase
         $this->subject = new ZipFileExtractor();
     }
 
+    public static function tearDownAfterClass(): void
+    {
+        self::removeTemporaryFileObjects();
+    }
+
     #[Test]
     public function extractExtractsZipFileCorrectly(): void
     {
-        $extractionPath = sys_get_temp_dir() . '/crowdinbridge_zipfileextractortest_' . bin2hex(random_bytes(12));
+        $extractionPath = $this->getTemporaryFileSystemObjectName();
 
         $this->subject->extract(__DIR__ . '/Fixtures/zipfileextractortest.zip', $extractionPath);
 
@@ -34,7 +42,7 @@ final class ZipFileExtractorTest extends TestCase
     public function extractThrowsExceptionIfZipFileDoesNotExist(): void
     {
         $nonExistingZipFile = __DIR__ . '/nonexisting.zip';
-        $extractionPath = sys_get_temp_dir() . '/crowdinbridge_zipfileextractortest_' . bin2hex(random_bytes(12));
+        $extractionPath = $this->getTemporaryFileSystemObjectName();
 
         $this->expectException(ZipFileExtractionException::class);
         $this->expectExceptionCode(1566421924);
@@ -45,8 +53,7 @@ final class ZipFileExtractorTest extends TestCase
     #[Test]
     public function extractReturnsFalseIfPathToIsNotWritable(): void
     {
-        $extractionPath = sys_get_temp_dir() . '/crowdinbridge_zipfileextractortest_' . bin2hex(random_bytes(12));
-        mkdir($extractionPath, 0555);
+        $extractionPath = $this->createTemporaryFolder(0555);
 
         $this->expectException(ZipFileExtractionException::class);
         $this->expectExceptionCode(1795291955);

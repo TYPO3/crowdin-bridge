@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Download;
 
 use App\Download\RemoteFileDownloader;
 use App\Exception\RemoteFileException;
+use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use donatj\MockWebServer\MockWebServer;
 use donatj\MockWebServer\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,7 +19,9 @@ use Uri\WhatWg\UrlBuilder;
 #[CoversClass(RemoteFileDownloader::class)]
 final class RemoteFileDownloaderTest extends TestCase
 {
-    protected static MockWebServer $server;
+    use TemporaryFileSystemObjectTrait;
+
+    private static MockWebServer $server;
     private RemoteFileDownloader $subject;
     private Url $url;
 
@@ -31,6 +34,7 @@ final class RemoteFileDownloaderTest extends TestCase
     public static function tearDownAfterClass(): void
     {
         self::$server->stop();
+        self::removeTemporaryFileObjects();
     }
 
     protected function setUp(): void
@@ -48,7 +52,7 @@ final class RemoteFileDownloaderTest extends TestCase
     public function downloadWithDefaultThresholdStoresDownloadedFileCorrectly(): void
     {
         $filePathForResponse = __DIR__ . '/Fixtures/lorem-ipsum.txt';
-        $filePathToStore = tempnam(sys_get_temp_dir(), 'crowdin-bridge-remote-file-downloader-test-');
+        $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
             \sprintf($this->url->getPath()),
@@ -76,7 +80,7 @@ final class RemoteFileDownloaderTest extends TestCase
         $this->expectException(RemoteFileException::class);
         $this->expectExceptionCode(1797089778);
 
-        $filePathToStore = tempnam(sys_get_temp_dir(), 'crowdin-bridge-remote-file-downloader-test-');
+        $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
             \sprintf($this->url->getPath()),
@@ -98,7 +102,7 @@ final class RemoteFileDownloaderTest extends TestCase
         $this->expectException(RemoteFileException::class);
         $this->expectExceptionCode(1797086112);
 
-        $filePathToStore = tempnam(sys_get_temp_dir(), 'crowdin-bridge-remote-file-downloader-test-');
+        $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
             \sprintf($this->url->getPath()),
