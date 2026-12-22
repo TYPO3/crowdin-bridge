@@ -7,7 +7,7 @@ namespace App\Command\Extract;
 use App\Configuration\Language;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
-use App\Service\DownloadCrowdinTranslationService;
+use App\Download\CorePackageDownloader;
 use App\Utility\FileHandling;
 use FriendsOfTYPO3\CrowdinBase\Language\SpecialLanguage;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -25,7 +25,7 @@ final class ExtractCoreCommand extends Command
 {
     public function __construct(
         private readonly ProjectCollection $projectCollection,
-        private readonly DownloadCrowdinTranslationService $downloadCrowdinTranslationService,
+        private readonly CorePackageDownloader $corePackageDownloader,
     ) {
         parent::__construct();
     }
@@ -59,7 +59,7 @@ final class ExtractCoreCommand extends Command
                 $languageList = FileHandling::trimExplode(',', $languages, true);
             }
 
-            $this->downloadCrowdinTranslationService->downloadPackageCore($languageList);
+            $this->corePackageDownloader->download($languageList);
         } catch (\Throwable $t) {
             $io->error(sprintf('An error occurred: %s', $t->getMessage()));
             $io->write($t->getTraceAsString());

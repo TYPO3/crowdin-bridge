@@ -13,6 +13,12 @@ use App\Utility\FileHandling;
 use App\Zip\ZipFileExtractor;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Download the translations of any project from Crowdin.
+ * The downloaded ZIP file from Crowdin is stored in the folder "export/export/".
+ * It is then extracted into "export/downloads/<projectname>/ folder. The downloads
+ * path is then returned by the download() method.
+ */
 final readonly class ProjectDownloader
 {
     public function __construct(

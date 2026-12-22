@@ -13,7 +13,6 @@ use App\Download\LanguageMismatchFileRemover;
 use App\Download\ProjectDownloader;
 use App\File\FileMover;
 use App\File\PathResolver;
-use App\Info\CoreInformation;
 use App\Info\LanguageInformation;
 use App\Utility\FileHandling;
 use App\Zip\ZipFileCreator;
@@ -24,7 +23,6 @@ use Symfony\Component\Filesystem\Filesystem;
 final readonly class DownloadCrowdinTranslationService
 {
     public function __construct(
-        private CoreInformation $coreInformation,
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
         private FileMover $fileMover,
         private LanguageMismatchFileRemover $languageMismatchFileRemover,
@@ -34,33 +32,6 @@ final readonly class DownloadCrowdinTranslationService
         private ProjectDownloader $projectDownloader,
         private ZipFileCreator $zipFileCreator,
     ) {}
-
-    public function downloadPackageCore(array $listOfLanguages = []): void
-    {
-        $this->logger->info('Download TYPO3 core translations');
-        $projectIdentifier = 'typo3-cms';
-        $project = $this->projectCollection->findByIdentifier($projectIdentifier);
-        if (!$project instanceof Project) {
-            throw ProjectNotFoundException::fromProjectIdentifier($projectIdentifier);
-        }
-
-        // 1st: Generate base directory
-        $downloadTarget = $this->projectDownloader->download($project, $projectIdentifier . '/');
-
-        $listOfLanguages = array_unique($listOfLanguages) ?: array_map(static fn(Language $language): string => $language->id, $project->languages);
-        foreach ($listOfLanguages as $language) {
-            $directory = $downloadTarget . $language . '/';
-            $this->logger->info('Target directory: ' . $directory);
-
-            // 2nd: Iterate over every language directory
-            // and remove all files that are not for the current language
-            $this->languageMismatchFileRemover->removeFilesFromDifferentLanguage($directory, $language);
-
-            $typo3Language = LanguageInformation::getLanguageForTypo3($language);
-            $this->processDownloadDirectoryCore($directory, $language, $typo3Language);
-        }
-        $this->fileMover->moveZipFilesFromFinalToRsyncFolder();
-    }
 
     /**
      * @param list<string> $listOfLanguages
@@ -132,40 +103,6 @@ final readonly class DownloadCrowdinTranslationService
         $this->fileMover->moveZipFilesFromFinalToRsyncFolder();
 
         return $exportedLanguages;
-    }
-
-    protected function processDownloadDirectoryCore(string $directory, string $originalLanguage, string $typo3Language): void
-    {
-        $branches = $this->coreInformation->getAllCoreBranches();
-        foreach ($branches as $branch) {
-            $sysExtDir = $directory . $branch . '/typo3/sysext/';
-            if (!is_dir($sysExtDir)) {
-                continue;
-            }
-            $this->logger->info(sprintf('==== Branch "%s", working at "%s"', $branch, $sysExtDir));
-
-            $sysExtList = FileHandling::get_dirs($sysExtDir);
-            if (!is_array($sysExtList) || empty($sysExtList)) {
-                $this->logger->error(sprintf('No sysext founds in: %s', $sysExtDir));
-                throw new \RuntimeException(sprintf('No sysext founds in: %s', $sysExtDir), 1566422270);
-            }
-
-            $exportPath = $this->pathResolver->getFinalPath();
-            FileHandling::mkdir_deep($exportPath);
-            $zipBranchName = $this->coreInformation->getVersionForBranchName($branch);
-            foreach ($sysExtList as $extensionKey) {
-                $source = $sysExtDir . $extensionKey;
-                if (in_array($extensionKey, $this->coreInformation->getAllCoreExtensionKeys(), true)) {
-                    $zipPath = $exportPath . sprintf('/%s-l10n-%s.v%s.zip', $extensionKey, $typo3Language, $zipBranchName);
-                } else {
-                    $zipPath = $exportPath . sprintf('/%s-l10n-%s.zip', $extensionKey, $typo3Language);
-                }
-
-                $this->logger->info(sprintf('Zip for "%s" in branch "%s" in "%s" ', $extensionKey, $zipBranchName, $typo3Language), ['source' => $source]);
-
-                $this->zipFileCreator->create($source, $zipPath, $extensionKey, $originalLanguage, $typo3Language);
-            }
-        }
     }
 
     protected function processDownloadDirectoryExtension(Project $project, string $directory, string $branchName, string $originalLanguage): int
