@@ -6,7 +6,7 @@ namespace App\Command\Extract;
 
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
-use App\Service\DownloadCrowdinTranslationService;
+use App\Download\ExtensionPackageDownloader;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -29,7 +29,7 @@ final class ExtractExtensionCommand extends Command
     ];
 
     public function __construct(
-        private readonly DownloadCrowdinTranslationService $downloadCrowdinTranslationService,
+        private readonly ExtensionPackageDownloader $extensionPackageDownloader,
         private readonly ProjectCollection $projectCollection,
     ) {
         parent::__construct();
@@ -97,7 +97,7 @@ final class ExtractExtensionCommand extends Command
         }
 
         try {
-            $result = $this->downloadCrowdinTranslationService->downloadPackageExtension($projectIdentifier, $listOfLanguages);
+            $result = $this->extensionPackageDownloader->download($projectIdentifier, $listOfLanguages);
 
             if ($verbose) {
                 $io->success('Data has been downloaded!');

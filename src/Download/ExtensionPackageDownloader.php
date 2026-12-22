@@ -2,15 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Service;
+namespace App\Download;
 
 use App\Build\ProjectNotFoundException;
 use App\Configuration\Language;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
-use App\Download\ExtensionBranchNameResolver;
-use App\Download\LanguageMismatchFileRemover;
-use App\Download\ProjectDownloader;
 use App\File\FileMover;
 use App\File\PathResolver;
 use App\Info\LanguageInformation;
@@ -20,7 +17,7 @@ use FriendsOfTYPO3\CrowdinBase\Language\SpecialLanguage;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 
-final readonly class DownloadCrowdinTranslationService
+final readonly class ExtensionPackageDownloader
 {
     public function __construct(
         private ExtensionBranchNameResolver $extensionBranchNameResolver,
@@ -35,8 +32,9 @@ final readonly class DownloadCrowdinTranslationService
 
     /**
      * @param list<string> $listOfLanguages
+     * @return array<string, int> Key = language, value = number of files in ZIP
      */
-    public function downloadPackageExtension(string $projectIdentifier, array $listOfLanguages = []): array
+    public function download(string $projectIdentifier, array $listOfLanguages = []): array
     {
         $exportedLanguages = [];
         $project = $this->projectCollection->findByIdentifier($projectIdentifier);
@@ -44,7 +42,7 @@ final readonly class DownloadCrowdinTranslationService
             throw ProjectNotFoundException::fromProjectIdentifier($projectIdentifier);
         }
 
-        $this->logger->info(sprintf('==== Download extension "%s"', $projectIdentifier));
+        $this->logger->info(sprintf('Start download of translations for extension "%s"', $projectIdentifier));
 
         // 1st: Generate base directory
         $downloadTargetBase = $this->projectDownloader->download($project, $projectIdentifier . '-base/');
@@ -86,26 +84,17 @@ final readonly class DownloadCrowdinTranslationService
             // and remove all files that are not for the current language
             $this->languageMismatchFileRemover->removeFilesFromDifferentLanguage($downloadTarget, $language);
 
-            // 5th: Skip empty directories
-            //            $finder = new Finder();
-            //            $count = $finder->files()->in($downloadTarget)->name($language . '.*')->name(LanguageInformation::getLanguageForTypo3($language) . '.*')->count();
-            //            if ($count === 0) {
-            //                FileHandling::rmdir($downloadTarget, true);
-            //                continue;
-            //            }
-            $exportedLanguages[$language] = $this->processDownloadDirectoryExtension($project, $downloadTarget, $branchName, $language);
-            //            } catch (\Exception $e) {
-            // todo logging
-            //                echo 'ERROR:' . $e->getMessage();
-            //                die('TBD');
-            //            }
+            $exportedLanguages[$language] = $this->processLanguage($project, $downloadTarget, $branchName, $language);
         }
+
         $this->fileMover->moveZipFilesFromFinalToRsyncFolder();
+
+        $this->logger->info(sprintf('End download of translations for extension "%s"', $projectIdentifier));
 
         return $exportedLanguages;
     }
 
-    protected function processDownloadDirectoryExtension(Project $project, string $directory, string $branchName, string $originalLanguage): int
+    protected function processLanguage(Project $project, string $directory, string $branchName, string $originalLanguage): int
     {
         $typo3Language = LanguageInformation::getLanguageForTypo3($originalLanguage);
         $dir = $directory . $branchName;

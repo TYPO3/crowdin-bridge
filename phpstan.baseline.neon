@@ -7,12 +7,6 @@ parameters:
 			path: src/Crowdin/Repository/LanguageRepository.php
 
 		-
-			message: '#^Method App\\Service\\DownloadCrowdinTranslationService\:\:downloadPackageExtension\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Service/DownloadCrowdinTranslationService.php
-
-		-
 			message: '#^Cannot assign offset string to array\<string, array\<string, array\<string, int\>\>\|int\>\|string\.$#'
 			identifier: offsetAssign.dimType
 			count: 1
