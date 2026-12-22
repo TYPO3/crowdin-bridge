@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Download;
 
 use App\Exception\RemoteFileException;
-use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
 use Uri\WhatWg\Url;
 
 /**
@@ -13,9 +13,13 @@ use Uri\WhatWg\Url;
  */
 final readonly class RemoteFileDownloader
 {
+    public function __construct(
+        private ClientInterface $client
+    ) {}
+
     public function download(Url $url, string $filePathToStore, int $contentLengthThreshold = 130): void
     {
-        $response = new Client()
+        $response = $this->client
             ->request(
                 'GET',
                 $url->toAsciiString(),

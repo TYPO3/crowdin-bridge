@@ -9,6 +9,7 @@ use App\Exception\RemoteFileException;
 use App\Tests\Helper\TemporaryFileSystemObjectTrait;
 use donatj\MockWebServer\MockWebServer;
 use donatj\MockWebServer\Response;
+use GuzzleHttp\Client;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -39,7 +40,7 @@ final class RemoteFileDownloaderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->subject = new RemoteFileDownloader();
+        $this->subject = new RemoteFileDownloader(new Client());
         $this->url = new UrlBuilder()
             ->setScheme('http')
             ->setHost(self::$server->getHost())
@@ -55,7 +56,7 @@ final class RemoteFileDownloaderTest extends TestCase
         $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
-            \sprintf($this->url->getPath()),
+            $this->url->getPath(),
             new Response(
                 \file_get_contents($filePathForResponse),
                 ['content-type' => 'text/plain'],
@@ -83,7 +84,7 @@ final class RemoteFileDownloaderTest extends TestCase
         $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
-            \sprintf($this->url->getPath()),
+            $this->url->getPath(),
             new Response(
                 '',
                 [],
@@ -105,7 +106,7 @@ final class RemoteFileDownloaderTest extends TestCase
         $filePathToStore = $this->getTemporaryFileSystemObjectName();
 
         self::$server->setResponseOfPath(
-            \sprintf($this->url->getPath()),
+            $this->url->getPath(),
             new Response(
                 'foobar',
                 [

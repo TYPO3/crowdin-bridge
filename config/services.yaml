@@ -48,6 +48,8 @@ services:
           - 'dev'
           - 'development'
 
-
     Psr\Clock\ClockInterface:
       factory: ['Lcobucci\Clock\SystemClock', 'fromUTC']
+
+    GuzzleHttp\ClientInterface:
+      factory: '@App\Http\GuzzleClientFactory'
