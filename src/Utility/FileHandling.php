@@ -58,35 +58,6 @@ class FileHandling
     }
 
     /**
-     * Returns an array with the names of folders in a specific path
-     * Will return 'error' (string) if there were an error with reading directory content.
-     * Will return null if provided path is false.
-     *
-     * @param string $path Path to list directories from
-     * @return string[]|string|null Returns an array with the directory entries as values. If no path is provided, the return value will be null.
-     *
-     * @see \TYPO3\CMS\Core\Utility\GeneralUtility::get_dirs()
-     */
-    public static function get_dirs(string $path): array|string|null
-    {
-        $dirs = null;
-        if ($path) {
-            if (is_dir($path)) {
-                $dir = scandir($path);
-                $dirs = [];
-                foreach ($dir as $entry) {
-                    if (is_dir($path . '/' . $entry) && $entry !== '..' && $entry !== '.') {
-                        $dirs[] = $entry;
-                    }
-                }
-            } else {
-                $dirs = 'error';
-            }
-        }
-        return $dirs;
-    }
-
-    /**
      * Low level utility function to copy directories and content recursive
      *
      * @param string $source Path to source directory, relative to document root or absolute

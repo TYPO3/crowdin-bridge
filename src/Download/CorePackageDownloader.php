@@ -8,6 +8,7 @@ use App\Build\ProjectNotFoundException;
 use App\Configuration\Language;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
+use App\File\FileHandler;
 use App\File\FileMover;
 use App\File\PathResolver;
 use App\Info\CoreInformation;
@@ -26,6 +27,7 @@ final readonly class CorePackageDownloader
 
     public function __construct(
         private CoreInformation $coreInformation,
+        private FileHandler $fileHandler,
         private FileMover $fileMover,
         private LanguageMismatchFileRemover $languageMismatchFileRemover,
         private LoggerInterface $logger,
@@ -80,8 +82,8 @@ final readonly class CorePackageDownloader
             }
             $this->logger->info(sprintf('Branch "%s", working at folder "%s"', $branch, $systemExtensionFolder));
 
-            $systemExtensionList = FileHandling::get_dirs($systemExtensionFolder);
-            if (!is_array($systemExtensionList) || $systemExtensionList === []) {
+            $systemExtensionList = $this->fileHandler->getDirectories($systemExtensionFolder);
+            if ($systemExtensionList === []) {
                 $this->logger->error(sprintf('No system extensions found in folder "%s"', $systemExtensionFolder));
                 throw new \RuntimeException(sprintf('No system extensions found in folder "%s"', $systemExtensionFolder), 1566422270);
             }
