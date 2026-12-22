@@ -49,9 +49,7 @@ readonly class TranslationRepository
     public function getProjectBuilds(int $projectId): array
     {
         try {
-            return array_map(static function (CrowdinTranslationProjectBuild $crowdinTranslationProjectBuild): TranslationProjectBuild {
-                return TranslationProjectBuild::fromCrowdinTranslationProjectBuild($crowdinTranslationProjectBuild);
-            }, iterator_to_array($this->client->translation->getProjectBuilds($projectId)))
+            return array_map(TranslationProjectBuild::fromCrowdinTranslationProjectBuild(...), iterator_to_array($this->client->translation->getProjectBuilds($projectId)))
                     |> array_values(...);
         } catch (\Throwable $t) {
             throw RepositoryException::fromThrowable($t);

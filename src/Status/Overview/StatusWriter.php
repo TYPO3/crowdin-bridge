@@ -57,7 +57,7 @@ final readonly class StatusWriter
 
         $coreLanguageIds = [];
         $coreLanguages = $projectTranslationProgressCollection->getCoreLanguages();
-        usort($coreLanguages, static fn(Language $a, Language $b) => $a->id <=> $b->id);
+        usort($coreLanguages, static fn(Language $a, Language $b): int => $a->id <=> $b->id);
         foreach ($coreLanguages as $language) {
             $coreLanguageIds[] = $language->id;
             $result['languages'][$language->id] = $language->name;

@@ -96,7 +96,6 @@ readonly class TranslationStatusExporter
 
     /**
      * @param list<Branch> $branches
-     * @param OutputInterface $output
      * @return list<DirectoryTranslationProgress>
      */
     private function getTranslationStatusForSystemExtensions(Project $project, array $branches, OutputInterface $output): array

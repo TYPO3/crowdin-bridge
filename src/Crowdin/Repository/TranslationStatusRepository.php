@@ -6,7 +6,6 @@ namespace App\Crowdin\Repository;
 
 use App\Crowdin\Dto\TranslationProgress;
 use CrowdinApiClient\Crowdin;
-use CrowdinApiClient\Model\Progress;
 
 /**
  * Connects to the TranslationStatus API of the Crowdin Client
@@ -30,7 +29,7 @@ readonly class TranslationStatusRepository
     {
         try {
             return iterator_to_array($this->client->translationStatus->getProjectProgress($projectId, self::DEFAULT_PARAMS) ?? [])
-                    |> array_map(static fn(Progress $progress): TranslationProgress => TranslationProgress::fromCrowdinProgress($progress), ?)
+                    |> array_map(TranslationProgress::fromCrowdinProgress(...), ?)
                     |> array_values(...);
         } catch (\Throwable $t) {
             throw RepositoryException::fromThrowable($t);
@@ -45,7 +44,7 @@ readonly class TranslationStatusRepository
     {
         try {
             return iterator_to_array($this->client->translationStatus->getBranchProgress($projectId, $branchId, self::DEFAULT_PARAMS) ?? [])
-                    |> array_map(static fn(Progress $progress): TranslationProgress => TranslationProgress::fromCrowdinProgress($progress), ?)
+                    |> array_map(TranslationProgress::fromCrowdinProgress(...), ?)
                     |> array_values(...);
         } catch (\Throwable $t) {
             throw RepositoryException::fromThrowable($t);
@@ -60,7 +59,7 @@ readonly class TranslationStatusRepository
     {
         try {
             return iterator_to_array($this->client->translationStatus->getDirectoryProgress($projectId, $directoryId, self::DEFAULT_PARAMS) ?? [])
-                    |> array_map(static fn(Progress $progress): TranslationProgress => TranslationProgress::fromCrowdinProgress($progress), ?)
+                    |> array_map(TranslationProgress::fromCrowdinProgress(...), ?)
                     |> array_values(...);
         } catch (\Throwable $t) {
             throw RepositoryException::fromThrowable($t);

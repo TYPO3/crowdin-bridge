@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Configuration;
 
-use FriendsOfTYPO3\CrowdinBase\Configuration\Entity\Language as CrowdinBaseLanguage;
 use FriendsOfTYPO3\CrowdinBase\Configuration\Entity\Project as CrowdinBaseProject;
 
 final readonly class Project
@@ -34,7 +33,7 @@ final readonly class Project
             $project->identifier,
             $project->extensionKey,
             array_map(
-                static fn(CrowdinBaseLanguage $language): Language => Language::fromCrowdinBaseLanguage($language),
+                Language::fromCrowdinBaseLanguage(...),
                 $project->languages
             )
         );

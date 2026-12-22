@@ -7,6 +7,7 @@ namespace App\Command;
 use App\Configuration\Project;
 use App\Configuration\ProjectCollection;
 use App\Crowdin\Dto\Language;
+use App\Crowdin\Entity\Project as ProjectEntity;
 use App\Crowdin\Repository\LanguageRepository;
 use App\Crowdin\Repository\ProjectRepository;
 use App\Crowdin\Repository\TranslationStatusRepository;
@@ -56,7 +57,7 @@ final class InfoCommand extends Command
 
         try {
             $projectDetails = $this->projectRepository->findById($project->id);
-            if ($projectDetails) {
+            if ($projectDetails instanceof ProjectEntity) {
                 $io->section('General Information');
                 $io->table(
                     ['Name', 'Value'],

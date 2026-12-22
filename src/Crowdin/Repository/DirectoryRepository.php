@@ -6,7 +6,6 @@ namespace App\Crowdin\Repository;
 
 use App\Crowdin\Entity\Directory;
 use CrowdinApiClient\Crowdin;
-use CrowdinApiClient\Model\Directory as CrowdinDirectory;
 
 readonly class DirectoryRepository
 {
@@ -27,7 +26,7 @@ readonly class DirectoryRepository
 
         try {
             return array_map(
-                static fn(CrowdinDirectory $directory): Directory => Directory::fromCrowdinDirectory($directory),
+                Directory::fromCrowdinDirectory(...),
                 iterator_to_array($this->client->directory->search($params))
             )
                     |> array_values(...);

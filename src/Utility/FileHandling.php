@@ -23,7 +23,7 @@ class FileHandling
         if (file_exists($path)) {
             $OK = true;
             if (!is_link($path) && is_dir($path)) {
-                if ($removeNonEmpty === true && ($handle = @opendir($path))) {
+                if ($removeNonEmpty && ($handle = @opendir($path))) {
                     $entries = [];
 
                     while (false !== ($file = readdir($handle))) {
@@ -128,7 +128,7 @@ class FileHandling
         // Fold the last length - $limit elements into a single trailing item, then trim and return the result.
         $tail = array_slice($result, $limit - 1);
         $result = array_slice($result, 0, $limit - 1);
-        if ($tail) {
+        if ($tail !== []) {
             $result[] = implode($delim, $tail);
         }
         return array_map(trim(...), $result);

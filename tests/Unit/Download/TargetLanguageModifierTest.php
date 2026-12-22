@@ -59,7 +59,7 @@ final class TargetLanguageModifierTest extends TestCase
         $actual = $subject->modify($filePath, 'sv-SE', 'sv');
 
         self::assertFalse($actual);
-        self::assertSame('Cannot open file \'' . $filePath . '\'', $loggerStub->warningMessage);
+        self::assertSame("Cannot open file '" . $filePath . "'", $loggerStub->warningMessage);
     }
 
     #[Test]

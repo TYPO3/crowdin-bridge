@@ -17,7 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(BuildCommand::class)]
 final class BuildCommandTest extends TestCase
 {
-    private MockObject $builderMock;
+    private Builder&MockObject $builderMock;
     private CommandTester $commandTester;
 
     protected function setUp(): void

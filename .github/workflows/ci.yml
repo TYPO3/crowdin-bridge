@@ -50,6 +50,10 @@ jobs:
         run: |
           composer cs
 
+      - name: Run Rector
+        run: |
+          composer rector
+
       - name: Run static analysis
         run: |
           composer stan

@@ -32,7 +32,7 @@ final class LanguageMismatchFileRemoverTest extends TestCase
     }
 
     #[Test]
-    public function removeFilesFromDifferentLanguageDoesNothingIfFolderDoesNotExist()
+    public function removeFilesFromDifferentLanguageDoesNothingIfFolderDoesNotExist(): void
     {
         $folder = __DIR__ . '/non-existing';
 

@@ -36,9 +36,7 @@ final class TranslationStatusRepositoryTest extends RepositoryTestCase
         $actual = $this->subject->findByProjectId(self::CORE_PROJECT_ID);
 
         self::assertCount(42, $actual);
-        foreach ($actual as $translationProgress) {
-            self::assertInstanceOf(TranslationProgress::class, $translationProgress);
-        }
+        self::assertContainsOnlyInstancesOf(TranslationProgress::class, $actual);
 
         self::assertSame('ar', $actual[0]->languageId);
         self::assertSame(96, $actual[0]->translationProgress);
@@ -89,9 +87,7 @@ BODY,
         $actual = $this->subject->findByBranchId(self::CORE_PROJECT_ID, 42);
 
         self::assertCount(42, $actual);
-        foreach ($actual as $translationProgress) {
-            self::assertInstanceOf(TranslationProgress::class, $translationProgress);
-        }
+        self::assertContainsOnlyInstancesOf(TranslationProgress::class, $actual);
 
         self::assertSame('ar', $actual[0]->languageId);
         self::assertSame(97, $actual[0]->translationProgress);
@@ -142,9 +138,7 @@ BODY,
         $actual = $this->subject->findByDirectoryId(self::CORE_PROJECT_ID, 42);
 
         self::assertCount(42, $actual);
-        foreach ($actual as $translationProgress) {
-            self::assertInstanceOf(TranslationProgress::class, $translationProgress);
-        }
+        self::assertContainsOnlyInstancesOf(TranslationProgress::class, $actual);
 
         self::assertSame('ar', $actual[0]->languageId);
         self::assertSame(100, $actual[0]->translationProgress);

@@ -34,7 +34,6 @@ final class TranslationStatusExporterTest extends TestCase
     private string $frontendPath;
     private BranchRepository&Stub $branchRepositoryStub;
     private DirectoryRepository&Stub $directoryRepositoryStub;
-    private PathResolver&Stub $pathResolverStub;
     private TranslationStatusRepository&Stub $translationStatusRepositoryStub;
     private TranslationStatusExporter $translationStatusExporter;
 
@@ -66,8 +65,8 @@ final class TranslationStatusExporterTest extends TestCase
         $this->directoryRepositoryStub = self::createStub(DirectoryRepository::class);
 
         $this->frontendPath = $this->createTemporaryFolder();
-        $this->pathResolverStub = self::createStub(PathResolver::class);
-        $this->pathResolverStub
+        $pathResolverStub = self::createStub(PathResolver::class);
+        $pathResolverStub
             ->method('getFrontendPath')
             ->willReturn($this->frontendPath);
 
@@ -91,7 +90,7 @@ final class TranslationStatusExporterTest extends TestCase
             $this->branchRepositoryStub,
             $coreInformationStub,
             $this->directoryRepositoryStub,
-            $this->pathResolverStub,
+            $pathResolverStub,
             $statusWriter,
             $this->translationStatusRepositoryStub,
         );

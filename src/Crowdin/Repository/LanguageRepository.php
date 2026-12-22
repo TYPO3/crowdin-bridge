@@ -24,7 +24,7 @@ class LanguageRepository
     private ?array $languages = null;
 
     public function __construct(
-        private PathResolver $pathResolver,
+        private readonly PathResolver $pathResolver,
     ) {}
 
     /**

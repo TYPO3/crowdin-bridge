@@ -91,6 +91,9 @@ final class FileMoverTest extends TestCase
     private function getLoggerStub(): LoggerInterface
     {
         return new class () implements LoggerInterface {
+            /**
+             * @var list<string>
+             */
             public array $warningMessages = [];
 
             public function emergency(\Stringable|string $message, array $context = []): void

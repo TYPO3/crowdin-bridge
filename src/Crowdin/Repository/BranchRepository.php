@@ -7,7 +7,6 @@ namespace App\Crowdin\Repository;
 use App\Crowdin\Entity\Branch;
 use App\Sorting\BranchesSorter;
 use CrowdinApiClient\Crowdin;
-use CrowdinApiClient\Model\Branch as CrowdinBranch;
 
 readonly class BranchRepository
 {
@@ -24,7 +23,7 @@ readonly class BranchRepository
     {
         try {
             return array_map(
-                static fn(CrowdinBranch $crowdinBranch): Branch => Branch::fromCrowdinBranch($crowdinBranch),
+                Branch::fromCrowdinBranch(...),
                 iterator_to_array($this->client->branch->list($projectId))
             )
                     |> array_values(...)

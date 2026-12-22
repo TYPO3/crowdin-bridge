@@ -31,7 +31,7 @@ readonly class StatusWriter
                 $languages[$language->id] = $language->name;
             }
         }
-        uasort($languages, static fn(string $a, string $b) => $a <=> $b);
+        uasort($languages, static fn(string $a, string $b): int => $a <=> $b);
 
         /**
          * @var list<array{
