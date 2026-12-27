@@ -33,9 +33,19 @@ final class StatusProcessingExceptionTest extends TestCase
     #[Test]
     public function fromJsonContentNotWritable(): void
     {
-        $actual = StatusProcessingException::fromJsonContentNotWritable('/some/path');
+        $streamError = new \StreamError();
+        $reflection = new \ReflectionClass($streamError);
+        $reflection->getProperty('code')->setValue($streamError, \StreamErrorCode::OpenFailed);
+        $reflection->getProperty('message')->setValue($streamError, 'Some stream error');
 
-        self::assertSame('JSON with path "/some/path" cannot be written.', $actual->getMessage());
+        $streamExceptionStub = self::createStub(\StreamException::class);
+        $streamExceptionStub
+            ->method('getErrors')
+            ->willReturn([$streamError]);
+
+        $actual = StatusProcessingException::fromJsonContentNotWritable('/some/path', $streamExceptionStub);
+
+        self::assertSame('JSON with path "/some/path" cannot be written: Some stream error (OpenFailed)', $actual->getMessage());
         self::assertSame(1763293453, $actual->getCode());
     }
 }

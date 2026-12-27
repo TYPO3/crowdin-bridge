@@ -28,12 +28,16 @@ final class StatusProcessingException extends \RuntimeException
         );
     }
 
-    public static function fromJsonContentNotWritable(string $path): self
+    public static function fromJsonContentNotWritable(string $path, \StreamException $e): self
     {
+        $error = $e->getErrors()[0];
+
         return new self(
             \sprintf(
-                'JSON with path "%s" cannot be written.',
-                $path
+                'JSON with path "%s" cannot be written: %s (%s)',
+                $path,
+                $error->message,
+                $error->code->name,
             ),
             1763293453
         );

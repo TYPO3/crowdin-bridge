@@ -38,8 +38,16 @@ final readonly class StatusWriter
             ];
         }
 
-        if (@file_put_contents($filePath, json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)) === false) {
-            throw StatusProcessingException::fromJsonContentNotWritable($filePath);
+        $context = stream_context_create([
+            'stream' => [
+                'error_mode' => \StreamErrorMode::Exception,
+            ],
+        ]);
+
+        try {
+            file_put_contents($filePath, json_encode($result, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT), context: $context);
+        } catch (\StreamException $e) {
+            throw StatusProcessingException::fromJsonContentNotWritable($filePath, $e);
         }
     }
 }

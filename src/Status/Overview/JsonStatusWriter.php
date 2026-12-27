@@ -21,8 +21,16 @@ final readonly class JsonStatusWriter
         $path = $this->pathResolver->getRsyncPath() . '/status.json';
         $json = json_encode($status, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
 
-        if (@file_put_contents($path, $json) === false) {
-            throw StatusProcessingException::fromJsonContentNotWritable($path);
+        $context = stream_context_create([
+            'stream' => [
+                'error_mode' => \StreamErrorMode::Exception,
+            ],
+        ]);
+
+        try {
+            file_put_contents($path, $json, context: $context);
+        } catch (\StreamException $e) {
+            throw StatusProcessingException::fromJsonContentNotWritable($path, $e);
         }
     }
 }

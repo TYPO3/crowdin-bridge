@@ -216,6 +216,6 @@ final class StatusWriterTest extends TestCase
 
         self::assertCount(2, $outputStub->errors);
         self::assertSame('Error while retrieving progress for project "typo3-cms": Some foo error', $outputStub->errors[0]);
-        self::assertSame('An error occurred while writing the frontend: JSON with path "/status.json" cannot be written.', $outputStub->errors[1]);
+        self::assertSame('An error occurred while writing the frontend: JSON with path "/status.json" cannot be written: Failed to open stream: Permission denied (OpenFailed)', $outputStub->errors[1]);
     }
 }
