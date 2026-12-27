@@ -16,7 +16,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:status:core',
-    description: 'Retrieve core translation status and write status for translation status page',
+    description: 'Export the translation status of the Core and store it in a JSON file (in public/frontend/status_core.json for usage on the status page)',
 )]
 final class CoreStatusCommand extends Command
 {

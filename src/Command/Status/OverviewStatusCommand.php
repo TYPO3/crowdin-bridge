@@ -16,7 +16,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:status:overview',
-    description: 'Status of all crowdin projects used for status page on translation server',
+    description: 'Retrieve status of all Crowdin projects for the status page on the translation server (stored in public/frontend/status.json)',
 )]
 final class OverviewStatusCommand extends Command
 {

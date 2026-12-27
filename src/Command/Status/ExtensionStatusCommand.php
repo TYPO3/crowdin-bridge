@@ -18,10 +18,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'app:status:project',
-    description: 'Export extension translation status',
+    name: 'app:status:extension',
+    description: "Export the translation status of all extensions (or one extension, if passed as argument) and store each extension's status in a JSON file (in export/rsync/ for usage on TER)",
 )]
-final class ProjectStatusCommand extends Command
+final class ExtensionStatusCommand extends Command
 {
     public function __construct(
         private readonly ProjectCollection $projectCollection,
